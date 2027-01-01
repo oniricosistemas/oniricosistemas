@@ -161,32 +161,30 @@ def build_core_services() -> tuple[str, str]:
     return svg_document(height, alt, body), alt
 
 
-def build_repositories() -> tuple[str, str]:
-    rows = DATA["repositories"]
+def build_repository_header() -> tuple[str, str]:
     body: list[str] = []
     body.extend(label_bar("Public repositories", 17))
-    panel_top = 32
-
-    measured = []
-    for row in rows:
-        lines = wrap(row["scope"], SCOPE_W, 14)
-        row_h = 14 + len(lines) * 18 + 14
-        measured.append((row, lines, row_h))
-    note_h = 30
-    panel_h = 38 + sum(m[2] for m in measured) + 14
-
-    body.append(panel_rect(panel_top, panel_h))
-
-    header_y = panel_top + 26
+    card_top = 32
+    card_h = 44
+    body.append(panel_rect(card_top, card_h))
+    header_y = card_top + 28
     body.append(text(COL_NAME, header_y, "REPOSITORY", size=10.5, weight=600, fill=MUTED, family="mono", ls=1.05))
     body.append(text(COL_SCOPE, header_y, "SCOPE", size=10.5, weight=600, fill=MUTED, family="mono", ls=1.05))
     body.append(text(COL_STACK, header_y, "STACK", size=10.5, weight=600, fill=MUTED, family="mono", ls=1.05))
     body.append(text(COL_END, header_y, "UPDATED", size=10.5, weight=600, fill=MUTED, family="mono", ls=1.05, anchor="end"))
-    top = panel_top + 38
-    body.append(f'<line x1="{COL_NAME}" y1="{top}" x2="{COL_END}" y2="{top}" stroke="{LINE}" stroke-width="1"/>')
+    height = card_top + card_h + 8
+    alt = "Public repositories table header: repository, scope, stack, updated"
+    return svg_document(height, alt, body), alt
 
-    for index, (row, lines, row_h) in enumerate(measured):
-        base = top + 27
+
+def build_repository_rows() -> list[tuple[str, str, str, str]]:
+    """One clickable card per repository: (relative path, file name, svg, alt)."""
+    files = []
+    for index, row in enumerate(DATA["repositories"], start=1):
+        lines = wrap(row["scope"], SCOPE_W, 14)
+        row_h = 14 + len(lines) * 18 + 14
+        body = [panel_rect(0, row_h)]
+        base = 27
         body.append(text(COL_NAME, base, row["name"], size=14, weight=600, fill=CYAN))
         if row["stars"]:
             star_x = COL_NAME + sans_width(row["name"], 14, 600) + 8
@@ -195,19 +193,14 @@ def build_repositories() -> tuple[str, str]:
             body.append(text(COL_SCOPE, base + i * 18, line, size=14))
         body.append(text(COL_STACK, base, row["stack"], size=12, fill=MUTED, family="mono"))
         body.append(text(COL_END, base, row["updated"], size=12, fill=MUTED, family="mono", anchor="end"))
-        top += row_h
-        if index < len(measured) - 1:
-            body.append(f'<line x1="{COL_NAME}" y1="{top - 0.5}" x2="{COL_END}" y2="{top - 0.5}" stroke="{LINE_SOFT}" stroke-width="1"/>')
-
-    note_y = panel_top + panel_h + 22
-    body.append(text(COL_NAME, note_y, DATA["note"], size=12.5, fill=MUTED))
-
-    height = panel_top + panel_h + note_h
-    alt = "Public repositories. " + "; ".join(
-        f'{r["name"]}{" ★ " + str(r["stars"]) if r["stars"] else ""}: {r["scope"]} ({r["stack"]}, updated {r["updated"]})'
-        for r in rows
-    )
-    return svg_document(height, alt, body), alt
+        alt = (
+            f'{row["name"]}{" ★ " + str(row["stars"]) if row["stars"] else ""}: '
+            f'{row["scope"]} — {row["stack"]}, updated {row["updated"]}'
+        )
+        slug = "".join(ch if ch.isalnum() else "-" for ch in row["name"].lower()).strip("-")
+        filename = f"{index:02d}-{slug}.svg"
+        files.append((f"repositories/{filename}", filename, svg_document(row_h, alt, body), alt))
+    return files
 
 
 def build_stack_matrix() -> tuple[str, str]:
@@ -252,12 +245,23 @@ def build_stack_matrix() -> tuple[str, str]:
 
 def main() -> None:
     ASSETS.mkdir(parents=True, exist_ok=True)
+    repo_dir = ASSETS / "repositories"
+    repo_dir.mkdir(parents=True, exist_ok=True)
+    for stale in [ASSETS / "section-repositories.svg"]:
+        if stale.exists():
+            stale.unlink()
+    for stale in repo_dir.glob("*.svg"):
+        stale.unlink()
+
     core_svg, core_alt = build_core_services()
-    repos_svg, repos_alt = build_repositories()
+    repos_header_svg, repos_header_alt = build_repository_header()
+    repo_rows = build_repository_rows()
     stack_svg, stack_alt = build_stack_matrix()
 
     (ASSETS / "section-core-services.svg").write_text(core_svg, encoding="utf-8")
-    (ASSETS / "section-repositories.svg").write_text(repos_svg, encoding="utf-8")
+    (ASSETS / "repositories-header.svg").write_text(repos_header_svg, encoding="utf-8")
+    for path, _filename, svg, _alt in repo_rows:
+        (ASSETS / path).write_text(svg, encoding="utf-8")
     (ASSETS / "section-stack-matrix.svg").write_text(stack_svg, encoding="utf-8")
 
     header_alt = (
@@ -272,11 +276,29 @@ def main() -> None:
             "</div>"
         )
 
+    def link_block(src: str, alt: str, url: str) -> str:
+        return (
+            '<div align="center">\n'
+            f'  <a href="{url}"><img src="./assets/{src}" alt="{esc(alt)}" width="{W}"></a>\n'
+            "</div>"
+        )
+
+    repository_blocks = [
+        link_block(
+            path,
+            alt,
+            f'https://github.com/oniricosistemas/{DATA["repositories"][i]["name"]}',
+        )
+        for i, (path, _filename, _svg, alt) in enumerate(repo_rows)
+    ]
+
     readme = "\n\n".join(
         [
             block("status-header.svg", header_alt),
             block("section-core-services.svg", core_alt),
-            block("section-repositories.svg", repos_alt),
+            block("repositories-header.svg", repos_header_alt),
+            *repository_blocks,
+            f'<sub>{DATA["note"]}</sub>',
             block("section-stack-matrix.svg", stack_alt),
             "---",
             "**Contact** · [linkedin.com/in/lmsastre](https://www.linkedin.com/in/lmsastre) · "
@@ -285,7 +307,10 @@ def main() -> None:
         ]
     )
     (ROOT / "README.md").write_text(readme, encoding="utf-8")
-    print("written: assets/section-core-services.svg, assets/section-repositories.svg, assets/section-stack-matrix.svg, README.md")
+    print(
+        "written: assets/section-core-services.svg, assets/repositories-header.svg, "
+        f"assets/repositories/*.svg ({len(repo_rows)} rows), assets/section-stack-matrix.svg, README.md"
+    )
 
 
 if __name__ == "__main__":
