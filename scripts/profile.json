@@ -1,0 +1,34 @@
+{
+  "note": "13 public repositories · sorted by stars, then recency · forks excluded.",
+  "core_services": [
+    { "name": "TMS platform", "scope": "Maintenance and evolution of a transport management system", "stack": "PHP · MySQL", "impact": "2013 – 2025", "tone": "emerald" },
+    { "name": "Carrier hub", "scope": "110+ carrier API integrations — UPS, FedEx, DHL, ABF", "stack": "REST · SOAP", "impact": "110+", "tone": "emerald" },
+    { "name": "Automation services", "scope": "Quoting, tracking and pickup scheduling", "stack": "PHP · APIs", "impact": "−40% manual", "tone": "emerald" },
+    { "name": "Online payments", "scope": "Payment platforms for Tecnofinance SRL", "stack": "CodeIgniter", "impact": "2012 – 2013", "tone": "amber" },
+    { "name": "Internal frameworks", "scope": "PHP frameworks built on DDD for client work in Europe and the Americas", "stack": "DDD · SOLID", "impact": "2007 – 2025", "tone": "amber" }
+  ],
+  "repositories": [
+    { "name": "mcp-sidebar", "stars": 7, "scope": "Responsive MCP server sidebar for Pi and gentle-shell", "stack": "HTML", "updated": "2026" },
+    { "name": "flema-engram", "stars": 5, "scope": "Local-first OpenCode plugin and sidebar: Engram memory, project context, SDD progress, blockers and activity", "stack": "TypeScript", "updated": "2026" },
+    { "name": "odd-view", "stars": 4, "scope": "Read your ODD task files without leaving the agent", "stack": "JavaScript", "updated": "2026" },
+    { "name": "Punk-Framework", "stars": 1, "scope": "Simple PHP MVC framework", "stack": "PHP", "updated": "—" },
+    { "name": "argentinidad", "stars": 0, "scope": "Pixel-art run-and-gun across ten Argentine eras — HTML, CSS and Canvas 2D with no build step", "stack": "JavaScript", "updated": "2026" },
+    { "name": "gentle-tower-bridge", "stars": 0, "scope": "Security-first, VPN-only read-only remote bridge for Gentle Tower", "stack": "JavaScript", "updated": "2026" },
+    { "name": "gentle-shell-PR", "stars": 0, "scope": "Compact, read-only pull request sidebar for Gentle Shell and Pi", "stack": "JavaScript", "updated": "2026" },
+    { "name": "herdr-neon-dashboard", "stars": 0, "scope": "Restrained cyberpunk Herdr layout: pixel header, live spaces, tabs and agents map, reversible theme", "stack": "JavaScript", "updated": "2026" },
+    { "name": "herdr-punk-venue", "stars": 0, "scope": "Herdr layout where your coding agents play an Argentine punk gig", "stack": "JavaScript", "updated": "2026" },
+    { "name": "herd-osc-reporter", "stars": 0, "scope": "Make any coding agent visible in the Herd desktop Agents panel — OSC 7501 reporter", "stack": "Python", "updated": "2026" },
+    { "name": "igextractor", "stars": 0, "scope": "One-command CLI backup of any Instagram profile — posts, reels, stories, comments", "stack": "JavaScript", "updated": "2026" },
+    { "name": "landingpage", "stars": 0, "scope": "Pilot repo for the Hermes-operated development flow: issue, branch, worktree, PR and self-hosted CI", "stack": "—", "updated": "2026" },
+    { "name": "pbcortos", "stars": 0, "scope": "Website for the Pizza, birra y cortos film festival", "stack": "JavaScript", "updated": "2013" }
+  ],
+  "stack_matrix": [
+    { "layer": "backend", "stack": "PHP 8+ · Laravel · Symfony · CodeIgniter · OOP" },
+    { "layer": "architecture", "stack": "DDD · SOLID · Clean Architecture · scalable systems" },
+    { "layer": "apis", "stack": "REST · SOAP · third-party integrations" },
+    { "layer": "infrastructure", "stack": "Docker · CI/CD · Linux · Apache · Nginx" },
+    { "layer": "databases", "stack": "MySQL · query optimization · performance tuning" },
+    { "layer": "practices", "stack": "Code review · technical leadership · automation" },
+    { "layer": "ai agents", "stack": "Agentic coding workflows · MCP tooling · coding-agent integrations with Pi, Gentle Shell, OpenCode and Herdr", "lead": "Agentic coding workflows" }
+  ]
+}
